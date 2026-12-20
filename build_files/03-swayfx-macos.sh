@@ -95,7 +95,7 @@ fi
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git /tmp/src/WhiteSur-gtk-theme
 (
   cd /tmp/src/WhiteSur-gtk-theme
-  ./install.sh -d /usr/share/themes -c Dark --round
+  ./install.sh -d /usr/share/themes -c Dark
 )
 
 # Copy WhiteSur GTK4/libadwaita assets to /etc/skel/.config/gtk-4.0 for all new users
