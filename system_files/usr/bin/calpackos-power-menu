@@ -27,7 +27,7 @@ case "${CHOICE}" in
     exec swaylock -f
     ;;
   "Oturumu Kapat")
-    exec swaymsg exit
+    exec hyprctl dispatch exit
     ;;
   "Yeniden Başlat")
     exec systemctl reboot

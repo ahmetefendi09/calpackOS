@@ -2,18 +2,15 @@
   "layer": "top",
   "position": "top",
   "height": 28,
-  "margin-top": 0,
-  "margin-left": 0,
-  "margin-right": 0,
   "spacing": 4,
   "modules-left": [
     "image#logo",
-    "sway/window",
-    "sway/workspaces"
+    "hyprland/window",
+    "hyprland/workspaces"
   ],
   "modules-right": [
     "tray",
-    "sway/language",
+    "hyprland/language",
     "network",
     "bluetooth",
     "pulseaudio",
@@ -23,46 +20,46 @@
   ],
   "image#logo": {
     "path": "/usr/share/pixmaps/calpackos-symbol.png",
-    "size": 18,
+    "size": 17,
     "on-click": "/usr/bin/calpackos-power-menu",
     "tooltip": false
   },
-  "sway/window": {
-    "format": "{app_id}",
+  "hyprland/window": {
+    "format": "{class}",
     "max-length": 28,
     "rewrite": {
       "^$": "calpackOS",
-      "(?i)firefox": "Firefox",
-      "(?i)org\\.gnome\\.nautilus": "Files",
-      "(?i)kitty": "Kitty",
-      "(?i)codium": "VSCodium",
-      "(?i)imv": "Preview",
-      "(?i)mpv": "Media",
-      "(?i)pavucontrol": "Audio",
-      "(?i)blueman-manager": "Bluetooth"
+      "(?i).*firefox.*": "Firefox",
+      "(?i).*nautilus.*": "Finder",
+      "(?i).*kitty.*": "Terminal",
+      "(?i).*codium.*": "VSCodium",
+      "(?i).*mpv.*": "Media",
+      "(?i).*pavucontrol.*": "Ses",
+      "(?i).*blueman.*": "Bluetooth"
     },
     "tooltip": true,
     "tooltip-format": "{title}"
   },
-  "sway/workspaces": {
-    "disable-scroll": false,
-    "all-outputs": true,
+  "hyprland/workspaces": {
+    "on-click": "activate",
     "format": "{icon}",
     "format-icons": {
-      "focused": "●",
       "active": "●",
       "default": "○",
       "urgent": "●"
+    },
+    "persistent-workspaces": {
+      "*": 4
     }
   },
   "tray": {
     "icon-size": 15,
     "spacing": 8
   },
-  "sway/language": {
+  "hyprland/language": {
     "format": "{short}",
-    "on-click": "swaymsg input type:keyboard xkb_switch_layout next",
-    "tooltip-format": "Klavye düzeni: {long}"
+    "on-click": "hyprctl switchxkblayout all next",
+    "tooltip-format": "Klavye: {long}"
   },
   "network": {
     "format-wifi": "󰤨",
@@ -78,8 +75,6 @@
     "format-disabled": "󰂲",
     "format-connected": "󰂱",
     "tooltip-format": "{controller_alias}\n{num_connections} bağlı",
-    "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}",
     "on-click": "blueman-manager"
   },
   "pulseaudio": {
@@ -87,11 +82,7 @@
     "format-muted": "󰝟",
     "format-icons": {
       "headphone": "󰋋",
-      "default": [
-        "󰕿",
-        "󰖀",
-        "󰕾"
-      ]
+      "default": ["󰕿", "󰖀", "󰕾"]
     },
     "tooltip-format": "Ses: {volume}%",
     "on-click": "pamixer -t",
@@ -100,20 +91,11 @@
     "on-scroll-down": "pamixer -d 5"
   },
   "battery": {
-    "states": {
-      "warning": 25,
-      "critical": 12
-    },
+    "states": { "warning": 25, "critical": 12 },
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
     "format-plugged": "󰚥 {capacity}%",
-    "format-icons": [
-      "󰁺",
-      "󰁼",
-      "󰁾",
-      "󰂀",
-      "󰁹"
-    ],
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
     "tooltip-format": "{timeTo}"
   },
   "custom/control-center": {

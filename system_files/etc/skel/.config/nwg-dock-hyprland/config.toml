@@ -1,16 +1,16 @@
 [behavior]
-autohide = true
-wm = "sway"
+autohide = false
+wm = "hyprland"
 hide-timeout = 400
 
 [layout]
 position = "bottom"
 alignment = "center"
-mb = 8
+mb = 10
 
 [appearance]
 icon-size = 44
-opacity = 85
+opacity = 90
 css-file = "style.css"
 launch-animation = true
 

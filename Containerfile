@@ -2,7 +2,7 @@
 FROM quay.io/fedora/fedora-bootc:latest
 
 LABEL org.opencontainers.image.title="calpackOS" \
-      org.opencontainers.image.description="Ultra-lightweight Fedora bootc OS with macOS Sequoia/Sonoma-inspired SwayFX desktop" \
+      org.opencontainers.image.description="Ultra-lightweight Fedora bootc OS with macOS Sequoia/Sonoma-inspired Hyprland desktop" \
       org.opencontainers.image.vendor="calpackOS" \
       org.opencontainers.image.licenses="MIT" \
       containers.bootc="1"

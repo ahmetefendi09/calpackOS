@@ -1,4 +1,5 @@
-firefox
-org.gnome.Nautilus
-kitty
-codium
+org.gnome.Nautilus.desktop
+firefox.desktop
+kitty.desktop
+codium.desktop
+mpv.desktop

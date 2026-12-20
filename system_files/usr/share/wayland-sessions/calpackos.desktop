@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=calpackOS (SwayFX)
-Comment=macOS-inspired ultra-lightweight SwayFX desktop for calpackOS
+Name=calpackOS (Hyprland)
+Comment=macOS-inspired animated Hyprland desktop for calpackOS
 Exec=/usr/bin/calpackos-session
 Type=Application
-DesktopNames=sway;wlroots
+DesktopNames=Hyprland
