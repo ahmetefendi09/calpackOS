@@ -39,7 +39,8 @@ jobs:
 
       - name: Maximize free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
+          sudo docker system prune -af || true
           df -h
 
       - name: Prepare image metadata
@@ -99,7 +100,8 @@ jobs:
 
       - name: Maximize free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
+          sudo docker system prune -af || true
           df -h
 
       - name: Login to GHCR & pull OCI image
@@ -119,11 +121,14 @@ jobs:
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             "${{ env.BIB_IMAGE }}" \
             --type anaconda-iso \
-            --use-librepo=True \
-            --rootfs btrfs \
+            --config /config.toml \
+            --use-librepo=true \
+            --rootfs ext4 \
             "${{ needs.build-oci.outputs.image_ref }}:latest"
           sudo chown -R "$(id -u):$(id -g)" output
+          sudo podman system reset -f || true
           ls -lh output/bootiso/
+          df -h
 
       - name: Rename ISO artifact
         run: |
@@ -141,6 +146,7 @@ jobs:
           path: |
             output/*.iso
             output/*.sha256
+          compression-level: 0
           retention-days: 14
 
       - name: Attach ISO to GitHub Release

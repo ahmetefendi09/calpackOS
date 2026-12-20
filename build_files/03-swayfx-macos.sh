@@ -9,14 +9,33 @@ export CARGO_HOME=/tmp/cargo
 export GOPATH=/tmp/go
 export GOCACHE=/tmp/go-cache
 export XDG_CACHE_HOME=/tmp/cache
+# WhiteSur lib-core.sh uses getent passwd "${SUDO_USER:-$(logname || echo "$USER")}"
+# under set -eo pipefail; ensure USER/LOGNAME/TERM are set inside container builds.
+export USER=root
+export LOGNAME=root
+export TERM=xterm-256color
+export DESKTOP_SESSION=sway
 mkdir -p "${HOME}" "${CARGO_HOME}" "${GOPATH}" "${GOCACHE}" "${XDG_CACHE_HOME}" /tmp/src
 
-# Install Wayland shell components, fonts, and build plugin
+# Ensure /var/roothome exists temporarily so WhiteSur's `[[ -w /root ]]` check passes
+if [[ ! -d /var/roothome ]]; then
+  touch /tmp/.calpackos-created-roothome
+  mkdir -p -m 0700 /var/roothome
+fi
+
+# Install Wayland shell components, GTK runtime libs (preventing autoremove), fonts, and build plugin
 dnf install -y --setopt=install_weak_deps=False \
   dnf5-plugins \
   waybar \
   fuzzel \
   SwayNotificationCenter \
+  gtk3 \
+  gtk4 \
+  gtk-layer-shell \
+  gtk4-layer-shell \
+  gtk-update-icon-cache \
+  librsvg2 \
+  libxml2 \
   rsms-inter-fonts \
   jetbrains-mono-fonts-all \
   google-noto-sans-fonts \
@@ -68,7 +87,8 @@ dnf install -y --setopt=install_weak_deps=False \
 BUILT_DOCK=0
 if git clone --depth 1 https://github.com/jasonherald/nwg-dock.git /tmp/src/nwg-dock-rs; then
   if (cd /tmp/src/nwg-dock-rs && cargo build --release); then
-    install -Dm755 /tmp/src/nwg-dock-rs/target/release/nwg-dock /usr/bin/nwg-dock
+    make -C /tmp/src/nwg-dock-rs install-bin install-data PREFIX=/usr
+    chmod 0755 /usr/bin/nwg-dock
     BUILT_DOCK=1
   else
     echo "==> [03] Rust nwg-dock build failed on this toolchain; falling back to nwg-piotr/nwg-dock."
@@ -95,13 +115,16 @@ fi
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git /tmp/src/WhiteSur-gtk-theme
 (
   cd /tmp/src/WhiteSur-gtk-theme
-  ./install.sh -d /usr/share/themes -c Dark
+  ./install.sh --silent-mode -d /usr/share/themes -c dark -o normal --round || {
+    cat /tmp/WhiteSur.lock/error_log.txt >&2 2>/dev/null || true
+    exit 1
+  }
 )
 
-# Copy WhiteSur GTK4/libadwaita assets to /etc/skel/.config/gtk-4.0 for all new users
+# Copy WhiteSur GTK4/libadwaita assets (including macOS traffic-light windows-assets) to /etc/skel
 if [[ -d /usr/share/themes/WhiteSur-Dark/gtk-4.0 ]]; then
   mkdir -p /etc/skel/.config/gtk-4.0
-  cp -rf /usr/share/themes/WhiteSur-Dark/gtk-4.0/{gtk.css,gtk-dark.css,assets} /etc/skel/.config/gtk-4.0/ || true
+  cp -rf /usr/share/themes/WhiteSur-Dark/gtk-4.0/{gtk.css,gtk-dark.css,assets,windows-assets} /etc/skel/.config/gtk-4.0/ || true
 fi
 
 # Install WhiteSur icon theme
@@ -116,13 +139,14 @@ git clone --depth 1 https://github.com/vinceliuice/WhiteSur-cursors.git /tmp/src
 mkdir -p /usr/share/icons/WhiteSur-cursors
 cp -rf /tmp/src/WhiteSur-cursors/dist/* /usr/share/icons/WhiteSur-cursors/
 
-# Remove temporary GUI build headers while retaining C/C++/Rust developer toolchains
-dnf remove -y \
+# Remove temporary GUI build headers WITHOUT autoremoving runtime GTK/layer-shell libraries
+dnf remove -y --noautoremove \
   golang \
   gtk3-devel \
   gtk-layer-shell-devel \
   gtk4-devel \
   gtk4-layer-shell-devel \
+  glib2-devel \
   gobject-introspection-devel \
   sassc \
   || true

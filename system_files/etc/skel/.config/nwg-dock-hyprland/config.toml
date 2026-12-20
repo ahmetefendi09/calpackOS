@@ -1,0 +1,19 @@
+[behavior]
+autohide = true
+wm = "sway"
+hide-timeout = 400
+
+[layout]
+position = "bottom"
+alignment = "center"
+mb = 8
+
+[appearance]
+icon-size = 44
+opacity = 85
+css-file = "style.css"
+launch-animation = true
+
+[launcher]
+launcher-cmd = "fuzzel"
+launcher-pos = "end"

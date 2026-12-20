@@ -34,20 +34,24 @@ glib-compile-schemas /usr/share/glib-2.0/schemas
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 gtk-update-icon-cache -f /usr/share/icons/WhiteSur 2>/dev/null || true
 
-# Activate custom calpackOS Plymouth theme & rebuild initramfs
+# Activate custom calpackOS Plymouth theme via dracut drop-in & rebuild initramfs
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme calpackos
 fi
 
+mkdir -p /usr/lib/dracut/dracut.conf.d
+cat <<'EOF' > /usr/lib/dracut/dracut.conf.d/50-calpackos-plymouth.conf
+add_dracutmodules+=" plymouth "
+EOF
+
 KVER="$(ls /usr/lib/modules | sort -V | tail -n 1)"
 if [[ -n "${KVER}" && -d "/usr/lib/modules/${KVER}" ]]; then
   echo "==> [04] Rebuilding initramfs for kernel ${KVER} with calpackOS Plymouth theme..."
-  dracut --no-hostonly \
-    --kver "${KVER}" \
+  env DRACUT_NO_XATTR=1 dracut \
+    --no-hostonly \
     --reproducible \
-    -v \
-    --add "ostree plymouth" \
-    -f "/usr/lib/modules/${KVER}/initramfs.img"
+    -vf "/usr/lib/modules/${KVER}/initramfs.img" \
+    "${KVER}"
   chmod 0600 "/usr/lib/modules/${KVER}/initramfs.img"
 else
   echo "ERROR: Could not detect installed kernel version under /usr/lib/modules." >&2
@@ -64,9 +68,12 @@ chmod 0755 \
 # Deep cleanup to minimize OCI image size and satisfy bootc container lint
 dnf clean all
 rm -rf /var/cache/dnf/* /var/cache/libdnf5/* /var/lib/dnf/repos/* || true
-rm -rf /var/roothome/.cargo /var/roothome/.cache /var/roothome/go || true
+rm -rf /var/roothome/* /var/roothome/.[!.]* 2>/dev/null || true
+if [[ -f /tmp/.calpackos-created-roothome ]]; then
+  rmdir /var/roothome 2>/dev/null || true
+fi
 find /etc -name '*.rpmnew' -o -name '*.rpmsave' -delete 2>/dev/null || true
-find /var/log -type f -exec truncate -s 0 {} + 2>/dev/null || true
+rm -f /var/log/dnf* /var/log/hawkey* || true
 rm -rf /var/tmp/* || true
 rm -rf /tmp/* /tmp/.[!.]* || true
 

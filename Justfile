@@ -30,8 +30,9 @@ iso: build
         -v /var/lib/containers/storage:/var/lib/containers/storage \
         {{bib_image}} \
         --type anaconda-iso \
-        --use-librepo=True \
-        --rootfs btrfs \
+        --config /config.toml \
+        --use-librepo=true \
+        --rootfs ext4 \
         {{image_ref}}
 
 # Build a bootable QCOW2 virtual disk image via bootc-image-builder

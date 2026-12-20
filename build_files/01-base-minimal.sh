@@ -53,7 +53,17 @@ dnf install -y --setopt=install_weak_deps=False \
   gsettings-desktop-schemas \
   libnotify \
   upower \
-  udisks2
+  udisks2 \
+  btrfs-progs \
+  e2fsprogs \
+  xfsprogs \
+  dosfstools \
+  sudo \
+  which \
+  findutils \
+  procps-ng \
+  ncurses \
+  util-linux
 
 # Switch Wi-Fi backend exclusively to iwd
 systemctl disable wpa_supplicant.service 2>/dev/null || true

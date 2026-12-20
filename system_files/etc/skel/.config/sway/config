@@ -204,4 +204,4 @@ exec swayidle -w \
     before-sleep 'swaylock -f'
 
 exec_always sh -c 'pkill -x waybar || true; exec waybar'
-exec_always sh -c 'pkill -x nwg-dock || true; sleep 0.4; exec nwg-dock -d -p bottom -i 44 -mb 8 -c "fuzzel"'
+exec_always sh -c 'pkill -x nwg-dock || true; sleep 0.4; exec nwg-dock -d -i 44 --mb 8 --launch-animation -c "fuzzel"'
