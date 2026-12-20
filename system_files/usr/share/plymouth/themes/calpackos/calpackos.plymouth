@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=calpackOS
+Description=calpackOS macOS-style Midnight Navy Boot Splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/calpackos
+ScriptFile=/usr/share/plymouth/themes/calpackos/calpackos.script

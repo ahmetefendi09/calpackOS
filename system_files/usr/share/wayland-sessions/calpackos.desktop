@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=calpackOS (SwayFX)
+Comment=macOS-inspired ultra-lightweight SwayFX desktop for calpackOS
+Exec=/usr/bin/calpackos-session
+Type=Application
+DesktopNames=sway;wlroots

@@ -1,0 +1,49 @@
+/* calpackOS — macOS Floating Glass Dock (nwg-dock) */
+
+window {
+  background-color: rgba(20, 24, 36, 0.70);
+  border-radius: 18px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.28);
+  padding: 2px;
+}
+
+#box {
+  padding: 6px 10px;
+}
+
+#active {
+  border-bottom: 2px solid rgba(96, 165, 250, 0.95);
+  border-radius: 2px;
+}
+
+button,
+image {
+  background: none;
+  border-style: none;
+  box-shadow: none;
+  color: rgba(243, 244, 246, 0.92);
+}
+
+button {
+  padding: 4px 6px;
+  margin: 0 3px;
+  border-radius: 14px;
+  transition: all 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+button:focus {
+  box-shadow: none;
+}
+
+label {
+  color: rgba(243, 244, 246, 0.95);
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+}

@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Lightweight spiral/dwindle autotiling daemon for Sway/SwayFX using python3-i3ipc."""
+
+from __future__ import annotations
+
+import sys
+
+try:
+    from i3ipc import Connection, Event
+except ImportError as exc:
+    sys.stderr.write(f"autotiling: python3-i3ipc is required ({exc})\n")
+    sys.exit(1)
+
+
+def switch_splitting(i3: Connection, _event: Event) -> None:
+    try:
+        con = i3.get_tree().find_focused()
+        if con is None or con.floating in ("auto_on", "user_on"):
+            return
+        if con.fullscreen_mode != 0:
+            return
+        parent = con.parent
+        if parent is None or parent.layout in ("tabbed", "stacked"):
+            return
+        rect = con.rect
+        if rect.height > rect.width:
+            desired = "splitv"
+        else:
+            desired = "splith"
+        if parent.layout != desired:
+            i3.command(desired)
+    except Exception:
+        # Ignore transient IPC errors during window close or workspace switch
+        pass
+
+
+def main() -> None:
+    i3 = Connection()
+    i3.on(Event.WINDOW_FOCUS, switch_splitting)
+    i3.on(Event.WINDOW_NEW, switch_splitting)
+    i3.on(Event.WINDOW_CLOSE, switch_splitting)
+    i3.main()
+
+
+if __name__ == "__main__":
+    main()

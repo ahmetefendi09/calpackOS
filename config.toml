@@ -1,0 +1,18 @@
+# bootc-image-builder (BIB) configuration for calpackOS ISO & QCOW2 images
+
+[customizations.kernel]
+append = "quiet splash rhgb"
+
+# Optional: Uncomment below for headless QCOW2 VM testing with a pre-created user.
+# For public ISO builds, Anaconda installer creates the user interactively.
+# [[customizations.user]]
+# name = "calpack"
+# password = "calpack"
+# groups = ["wheel"]
+#
+# [customizations.installer.kickstart]
+# contents = """
+# lang en_US.UTF-8
+# keyboard --xlayouts='tr,us'
+# timezone Europe/Istanbul --utc
+# """

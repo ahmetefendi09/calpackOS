@@ -1,0 +1,9 @@
+.git
+.github
+output
+README.md
+Justfile
+config.toml
+*.iso
+*.qcow2
+*.raw

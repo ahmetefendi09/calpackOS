@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="${1:-area}"
+PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || printf '%s/Pictures' "${HOME}")"
+SAVE_DIR="${PICTURES_DIR}/Screenshots"
+mkdir -p "${SAVE_DIR}"
+FILE="${SAVE_DIR}/calpackOS-$(date +%Y%m%d-%H%M%S).png"
+
+case "${MODE}" in
+  area)
+    GEOM="$(slurp 2>/dev/null || true)"
+    [[ -n "${GEOM}" ]] || exit 0
+    grim -g "${GEOM}" "${FILE}"
+    wl-copy < "${FILE}"
+    notify-send -a "calpackOS" -i "${FILE}" "Ekran görüntüsü alındı" "Kaydedildi ve panoya kopyalandı:\n${FILE}"
+    ;;
+  full)
+    grim "${FILE}"
+    wl-copy < "${FILE}"
+    notify-send -a "calpackOS" -i "${FILE}" "Tam ekran görüntüsü alındı" "Kaydedildi ve panoya kopyalandı:\n${FILE}"
+    ;;
+  clipboard)
+    GEOM="$(slurp 2>/dev/null || true)"
+    [[ -n "${GEOM}" ]] || exit 0
+    grim -g "${GEOM}" - | wl-copy
+    notify-send -a "calpackOS" "Ekran görüntüsü panoda" "Seçili alan panoya kopyalandı."
+    ;;
+  *)
+    printf 'Kullanım: %s [area|full|clipboard]\n' "${0##*/}" >&2
+    exit 1
+    ;;
+esac

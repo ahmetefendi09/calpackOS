@@ -1,0 +1,207 @@
+# calpackOS — SwayFX macOS Sequoia/Sonoma Configuration
+
+### Variables
+set $mod Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+
+set $term kitty
+set $files nautilus --new-window
+set $browser firefox
+set $editor codium --ozone-platform=wayland
+set $menu fuzzel
+
+### Output & Wallpaper
+output * bg /usr/share/backgrounds/calpackos-default.png fill
+
+### Typography & Cursor
+font pango:Inter 10
+seat seat0 xcursor_theme WhiteSur-cursors 24
+
+### SwayFX Visual Effects (macOS Glass & Depth)
+corner_radius 12
+blur enable
+blur_xray disable
+blur_passes 2
+blur_radius 5
+shadows enable
+shadows_on_csd enable
+shadow_blur_radius 20
+shadow_color #00000066
+default_dim_inactive 0.08
+
+default_border pixel 1
+default_floating_border pixel 1
+gaps inner 8
+gaps outer 6
+smart_borders off
+
+# Frosted glass blur for shell surfaces
+layer_effects "waybar" "blur enable; shadows enable"
+layer_effects "gtk-layer-shell" "blur enable; shadows enable; corner_radius 18"
+layer_effects "launcher" "blur enable; shadows enable; corner_radius 16"
+layer_effects "swaync-control-center" "blur enable; shadows enable; corner_radius 16"
+layer_effects "swaync-notification-window" "blur enable; corner_radius 14"
+
+# Window border palette (calpackOS Sapphire & translucent glass edge)
+# class                 border    backgr.   text      indicator child_border
+client.focused          #3b82f688 #14161ee6 #f3f4f6ff #60a5faaa #3b82f688
+client.focused_inactive #ffffff1a #14161ecc #9ca3afff #ffffff1a #ffffff1a
+client.unfocused        #ffffff14 #0d1018cc #6b7280ff #ffffff14 #ffffff14
+client.urgent           #ef4444cc #1f141ae6 #ffffffff #ef4444cc #ef4444cc
+
+### Input Devices (macOS Touchpad Comfort + TR/US Keyboard)
+input "type:touchpad" {
+    tap enabled
+    natural_scroll enabled
+    dwt enabled
+    middle_emulation enabled
+    scroll_factor 0.85
+}
+
+input "type:keyboard" {
+    xkb_layout "tr,us"
+    xkb_options "grp:alt_shift_toggle"
+    repeat_delay 240
+    repeat_rate 40
+}
+
+### Core Keybindings
+bindsym $mod+Space exec $menu
+bindsym $mod+Return exec $term
+bindsym $mod+q kill
+bindsym $mod+e exec $files
+bindsym $mod+b exec $browser
+bindsym $mod+c exec $editor
+bindsym $mod+n exec swaync-client -t -sw
+bindsym $mod+v exec cliphist list | fuzzel --dmenu --prompt='Pano  ' | cliphist decode | wl-copy
+bindsym $mod+Escape exec /usr/bin/calpackos-power-menu
+
+# Lock screen (macOS-style Ctrl+Super+Q or Super+L)
+bindsym $mod+Shift+l exec swaylock -f
+bindsym Ctrl+$mod+q exec swaylock -f
+
+# Screenshots (macOS-style & PrintScreen)
+bindsym Print exec /usr/bin/calpackos-screenshot area
+bindsym Shift+Print exec /usr/bin/calpackos-screenshot full
+bindsym $mod+Shift+3 exec /usr/bin/calpackos-screenshot full
+bindsym $mod+Shift+4 exec /usr/bin/calpackos-screenshot area
+
+# Sway session management
+floating_modifier $mod normal
+bindsym $mod+Shift+r reload
+bindsym $mod+Shift+e exec /usr/bin/calpackos-power-menu
+
+# Window Focus
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Window Move
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Layout controls
+bindsym $mod+f fullscreen
+bindsym $mod+t layout tabbed
+bindsym $mod+w layout toggle split
+bindsym $mod+Shift+Space floating toggle
+bindsym $mod+a focus parent
+
+# Workspaces
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+
+# Resize mode
+mode "resize" {
+    bindsym $left resize shrink width 20px
+    bindsym $down resize grow height 20px
+    bindsym $up resize shrink height 20px
+    bindsym $right resize grow width 20px
+    bindsym Left resize shrink width 20px
+    bindsym Down resize grow height 20px
+    bindsym Up resize shrink height 20px
+    bindsym Right resize grow width 20px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# Hardware Media & Brightness Keys
+bindsym --locked XF86AudioRaiseVolume exec pamixer -i 5
+bindsym --locked XF86AudioLowerVolume exec pamixer -d 5
+bindsym --locked XF86AudioMute exec pamixer -t
+bindsym --locked XF86AudioMicMute exec pamixer --default-source -t
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set +5%
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+
+### Window Rules (macOS Dialogs & Quick Look)
+for_window [app_id="pavucontrol"] floating enable, resize set 820 520, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 720 480, move position center
+for_window [app_id="floating-tui"] floating enable, resize set 840 520, move position center
+for_window [app_id="calpackos-about"] floating enable, resize set 760 440, move position center
+for_window [app_id="org.gnome.NautilusPreviewer"] floating enable, move position center
+for_window [app_id="org.gnome.FileRoller"] floating enable, resize set 760 500, move position center
+for_window [app_id="nm-connection-editor"] floating enable, move position center
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="dialog"] floating enable
+for_window [window_type="dialog"] floating enable
+
+### Autostart Services & Desktop Shell
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway SWAYSOCK
+exec /usr/bin/lxqt-policykit-agent
+exec /usr/bin/autotiling
+exec swaync
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+exec swayidle -w \
+    timeout 600 'swaylock -f' \
+    timeout 900 'swaymsg "output * power off"' \
+    resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f'
+
+exec_always sh -c 'pkill -x waybar || true; exec waybar'
+exec_always sh -c 'pkill -x nwg-dock || true; sleep 0.4; exec nwg-dock -d -p bottom -i 44 -mb 8 -c "fuzzel"'

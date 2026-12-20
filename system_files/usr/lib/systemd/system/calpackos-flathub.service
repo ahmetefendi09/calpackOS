@@ -1,0 +1,16 @@
+[Unit]
+Description=Configure Flathub remote for calpackOS on first boot
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/flatpak/.calpackos-flathub-ready
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+ExecStartPost=/usr/bin/touch /var/lib/flatpak/.calpackos-flathub-ready
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

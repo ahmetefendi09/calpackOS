@@ -1,0 +1,130 @@
+/* calpackOS — macOS Sequoia Translucent Menu Bar */
+
+* {
+  font-family: "Inter", "Symbols Nerd Font Mono", "Font Awesome 7 Free", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  box-shadow: none;
+}
+
+window#waybar {
+  background-color: rgba(20, 22, 30, 0.72);
+  color: rgba(243, 244, 246, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#image,
+#image-logo {
+  margin: 0 4px 0 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background-color 140ms ease;
+}
+
+#image:hover,
+#image-logo:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+#window {
+  font-weight: 700;
+  padding: 0 10px 0 6px;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+#workspaces {
+  margin-left: 6px;
+}
+
+#workspaces button {
+  padding: 0 5px;
+  margin: 4px 1px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10px;
+  transition: all 140ms ease;
+}
+
+#workspaces button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+#workspaces button.focused {
+  color: #60a5fa;
+}
+
+#workspaces button.urgent {
+  color: #f87171;
+}
+
+#tray,
+#language,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery,
+#custom-control-center,
+#clock {
+  padding: 0 8px;
+  margin: 3px 1px;
+  border-radius: 6px;
+  color: rgba(243, 244, 246, 0.94);
+  transition: background-color 140ms ease;
+}
+
+#language:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#battery:hover,
+#custom-control-center:hover,
+#clock:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+#language {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: rgba(209, 213, 219, 0.90);
+}
+
+#network,
+#bluetooth,
+#pulseaudio,
+#custom-control-center {
+  font-family: "Symbols Nerd Font Mono", "Inter", sans-serif;
+  font-size: 14px;
+}
+
+#battery.warning:not(.charging) {
+  color: #fbbf24;
+}
+
+#battery.critical:not(.charging) {
+  color: #f87171;
+}
+
+#custom-control-center {
+  padding: 0 9px;
+}
+
+#clock {
+  padding-right: 12px;
+  font-weight: 500;
+}
+
+tooltip {
+  background-color: rgba(20, 24, 36, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: #f3f4f6;
+}
+
+tooltip label {
+  padding: 6px 8px;
+}

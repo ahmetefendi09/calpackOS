@@ -1,0 +1,9 @@
+{
+  "editor.fontFamily": "'JetBrains Mono', 'Symbols Nerd Font Mono', monospace",
+  "editor.fontSize": 13,
+  "editor.fontLigatures": true,
+  "terminal.integrated.fontFamily": "'JetBrains Mono', 'Symbols Nerd Font Mono', monospace",
+  "window.titleBarStyle": "custom",
+  "workbench.colorTheme": "Default Dark Modern",
+  "telemetry.telemetryLevel": "off"
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OPTIONS=(
+  "Bu calpackOS Hakkında"
+  "Denetim Merkezi"
+  "Sistem Ayarları (Ağ)"
+  "Ekranı Kilitle"
+  "Oturumu Kapat"
+  "Yeniden Başlat"
+  "Sistemi Kapat"
+)
+
+CHOICE="$(printf '%s\n' "${OPTIONS[@]}" | fuzzel --dmenu --prompt='calpackOS  ' --lines=7 --width=34 --anchor=top-left --x-margin=8 --y-margin=6)" || exit 0
+
+case "${CHOICE}" in
+  "Bu calpackOS Hakkında")
+    exec kitty --class calpackos-about -o initial_window_width=88c -o initial_window_height=24c -e sh -c 'fastfetch; echo; printf "Kapatmak için bir tuşa basın..."; read -r -n 1 _'
+    ;;
+  "Denetim Merkezi")
+    exec swaync-client -t -sw
+    ;;
+  "Sistem Ayarları (Ağ)")
+    exec kitty --class floating-tui -o initial_window_width=92c -o initial_window_height=28c -e nmtui
+    ;;
+  "Ekranı Kilitle")
+    exec swaylock -f
+    ;;
+  "Oturumu Kapat")
+    exec swaymsg exit
+    ;;
+  "Yeniden Başlat")
+    exec systemctl reboot
+    ;;
+  "Sistemi Kapat")
+    exec systemctl poweroff
+    ;;
+esac
