@@ -29,13 +29,15 @@ permissions:
 jobs:
   build-oci:
     name: Build & Push OCI Image
-    runs-on: ubuntu-latest
+    # Pin to ubuntu-24.04 (kernel 6.17) to avoid osbuild/osbuild#2579 & teamsbc/distribution#85
+    # where org.osbuild.rpm fails mounting /run/osbuild/tree/dev on ubuntu-26.04 (kernel 7.0)
+    runs-on: ubuntu-24.04
     outputs:
       image_ref: ${{ steps.meta.outputs.image_ref }}
       owner_lower: ${{ steps.meta.outputs.owner_lower }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Maximize free disk space
         run: |
@@ -93,10 +95,12 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.build_iso == true) ||
       startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    # Pin to ubuntu-24.04 (kernel 6.17) to avoid osbuild/osbuild#2579 & teamsbc/distribution#85
+    # where org.osbuild.rpm fails mounting /run/osbuild/tree/dev on ubuntu-26.04 (kernel 7.0)
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Maximize free disk space
         run: |
@@ -149,13 +153,14 @@ jobs:
           sha256sum "output/calpackOS-${VERSION_TAG}-x86_64.iso" > "output/calpackOS-${VERSION_TAG}-x86_64.iso.sha256"
 
       - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: calpackOS-iso
           path: |
             output/*.iso
             output/*.sha256
           compression-level: 0
+          if-no-files-found: error
           retention-days: 14
 
       - name: Attach ISO to GitHub Release
