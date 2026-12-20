@@ -112,6 +112,14 @@ jobs:
 
       - name: Build ISO with bootc-image-builder
         run: |
+          FEDORA_VER="$(sudo podman run --rm "${{ needs.build-oci.outputs.image_ref }}:latest" sh -c '. /usr/lib/os-release && echo "${VERSION_ID}"')"
+          CDN_URL="https://dl.fedoraproject.org/pub/fedora/linux/releases/${FEDORA_VER}/Everything/x86_64/os/"
+          if curl -fsSI "${CDN_URL}repodata/repomd.xml" >/dev/null 2>&1; then
+            FEDORA_REPO_URL="${CDN_URL}"
+          else
+            FEDORA_REPO_URL="$(curl -fsSL "https://mirrors.fedoraproject.org/metalink?repo=fedora-${FEDORA_VER}&arch=x86_64" | grep -oE 'https://[^<]+/repodata/repomd\.xml' | sed 's|repodata/repomd\.xml$||' | head -n 1)"
+          fi
+          echo "Using Fedora ${FEDORA_VER} installer repository: ${FEDORA_REPO_URL}"
           mkdir -p output
           sudo podman run --rm --privileged \
             --pull=newer \
@@ -124,6 +132,7 @@ jobs:
             --config /config.toml \
             --use-librepo=true \
             --rootfs ext4 \
+            --force-repo "${FEDORA_REPO_URL}" \
             "${{ needs.build-oci.outputs.image_ref }}:latest"
           sudo chown -R "$(id -u):$(id -g)" output
           sudo podman system reset -f || true

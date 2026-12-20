@@ -21,7 +21,16 @@ build:
 
 # Build a bootable Anaconda installer ISO via bootc-image-builder
 iso: build
+    #!/usr/bin/env bash
+    set -euo pipefail
     mkdir -p {{output_dir}}
+    FEDORA_VER="$(sudo podman run --rm {{image_ref}} sh -c '. /usr/lib/os-release && echo "${VERSION_ID}"')"
+    CDN_URL="https://dl.fedoraproject.org/pub/fedora/linux/releases/${FEDORA_VER}/Everything/x86_64/os/"
+    if curl -fsSI "${CDN_URL}repodata/repomd.xml" >/dev/null 2>&1; then
+        FEDORA_REPO_URL="${CDN_URL}"
+    else
+        FEDORA_REPO_URL="$(curl -fsSL "https://mirrors.fedoraproject.org/metalink?repo=fedora-${FEDORA_VER}&arch=x86_64" | grep -oE 'https://[^<]+/repodata/repomd\.xml' | sed 's|repodata/repomd\.xml$||' | head -n 1)"
+    fi
     sudo podman run --rm -it --privileged \
         --pull=newer \
         --security-opt label=type:unconfined_t \
@@ -33,6 +42,7 @@ iso: build
         --config /config.toml \
         --use-librepo=true \
         --rootfs ext4 \
+        --force-repo "${FEDORA_REPO_URL}" \
         {{image_ref}}
 
 # Build a bootable QCOW2 virtual disk image via bootc-image-builder
