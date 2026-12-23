@@ -1,20 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "==> [01] calpackOS: Configuring ultra-minimal base system..."
+echo "==> [01] calpackOS (vm-test): Configuring minimal VM base..."
 
-# Remove unwanted enterprise/server bloat if present in the base image
 dnf remove -y \
-  'cockpit*' \
-  'sssd*' \
-  'cups*' \
-  'abrt*' \
+  'cockpit*' 'sssd*' 'cups*' 'abrt*' \
+  linux-firmware nvidia-gpu-firmware amd-gpu-firmware intel-gpu-firmware \
+  atheros-firmware mt7xxx-firmware 'iwlwifi-*' realtek-firmware brcmfmac-firmware \
   || true
 
-# Install minimal hardware support, networking (iwd), Bluetooth, PipeWire,
-# greetd + tuigreet, portals, polkit, zram, oomd, locales, and Plymouth
-dnf install -y --setopt=install_weak_deps=False \
-  linux-firmware \
+dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
   mesa-dri-drivers \
   mesa-vulkan-drivers \
   vulkan-loader \
@@ -65,26 +60,19 @@ dnf install -y --setopt=install_weak_deps=False \
   ncurses \
   util-linux
 
-# Switch Wi-Fi backend exclusively to iwd
 systemctl disable wpa_supplicant.service 2>/dev/null || true
 systemctl mask wpa_supplicant.service 2>/dev/null || true
 systemctl enable iwd.service
 systemctl enable NetworkManager.service
-
-# Enable Bluetooth, memory protection, and minimal display manager
 systemctl enable bluetooth.service
 systemctl enable systemd-oomd.service
 systemctl enable greetd.service
 systemctl set-default graphical.target
 
-# Ensure system locale supports UTF-8 English & Turkish cleanly
 if [[ ! -f /etc/locale.conf ]]; then
   echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 fi
 
-# Configure default console keyboard layout (Turkish Q)
 if [[ ! -f /etc/vconsole.conf ]]; then
   printf 'KEYMAP=trq\nFONT=eurlatgr\n' > /etc/vconsole.conf
 fi
-
-echo "==> [01] Base system configured successfully."
